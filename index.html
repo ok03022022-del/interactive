@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор программ обучения</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', sans-serif;
+   <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор программ обучения</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', sans-serif;
+            background-color: #FDFBF7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .calculator-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .card-title {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .slider-container {
+            margin: 40px 0;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #D4AF37;
+            cursor: pointer;
+            border: none;
+        }
+
+        .status-box {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 30px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .status-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .document-hint {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .hours-display {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-card">
+        <h1 class="card-title">Объем программы</h1>
+
+        <div class="hours-display"><span id="hours-value">0</span> часов</div>
+
+        <div class="slider-container">
+            <input type="range" min="0" max="300" value="0" class="slider" id="hoursSlider">
+        </div>
+
+        <div class="status-box" id="statusBox">
+            <div class="status-text" id="statusText">Выберите часы</div>
+            <div class="document-hint" id="documentHint">После выбора часов здесь появится информация о выдаваемом документе</div>
+        </div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('hoursSlider');
+        const hoursValue = document.getElementById('hours-value');
+        const statusText = document.getElementById('statusText');
+        const documentHint = document.getElementById('documentHint');
+        const statusBox = document.getElementById('statusBox');
+
+        function updateCalculator(hours) {
+            hoursValue.textContent = hours;
+
+            if (hours === 0) {
+                statusText.textContent = 'Выберите часы';
+                statusBox.style.background = '#f5f5f5';
+                documentHint.textContent = 'После выбора часов здесь появится информация о выдаваемом документе';
+            } else if (hours >= 1 && hours <= 15) {
+                statusText.textContent = 'Микрокурс';
+                statusBox.style.background = '#f5f5f5';
+                documentHint.textContent = 'Выдается удостоверение о прохождении курса';
+            } else if (hours >= 16 && hours <= 249) {
+                statusText.textContent = 'Повышение квалификации';
+                statusBox.style.background = '#e8f5e8';
+                documentHint.textContent = 'Выдается удостоверение о повышении квалификации';
+            } else if (hours >= 250) {
+                statusText.textContent = 'Профессиональная переподготовка';
+                statusBox.style.background = '#fff9e6';
+                documentHint.textContent = 'Выдается диплом о профессиональной переподготовке';
+            }
+        }
+
+        slider.addEventListener('input', function() {
+            updateCalculator(this.value);
+        });
+
+        updateCalculator(0);
+    </script>
+</body>
+</html>
