@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Тренажер: Повторная идентификация ОПО | Нормы промышленной безопасности</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdef5 100%);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .trainer-master {
+            width: 100%;
+            max-width: 1600px;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25), 0 2px 8px rgba(33, 147, 176, 0.2);
+            overflow: hidden;
+        }
+
+        .blue-header {
+            background: linear-gradient(112deg, #e6f3ff 0%, #d4eaff 100%);
+            padding: 24px 32px 20px 32px;
+            border-bottom: 2px solid #9ac4de;
+            text-align: center;
+        }
+        .blue-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 800;
+            font-size: 2.1rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #1976d2, #0b5e9e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        .blue-header p {
+            color: #1565c0;
+            font-weight: 500;
+            font-size: 0.95rem;
+            border-top: 1px dashed #9ac4de;
+            display: inline-block;
+            padding-top: 8px;
+        }
+
+        .workspace {
+            display: flex;
+            flex-direction: row;
+            gap: 24px;
+            padding: 32px 28px;
+            background: #f8fcff;
+            min-height: 550px;
+            position: relative;
+        }
+
+        .bucket {
+            flex: 1;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(33, 147, 176, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .bucket-header {
+            padding: 18px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid rgba(0,0,0,0.05);
+            background: #f0f8ff;
+        }
+        .bucket-header svg {
+            width: 34px;
+            height: 34px;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+        }
+        .bucket-header span {
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 0.3px;
+            line-height: 1.3;
+        }
+        .bucket-items {
+            flex: 1;
+            min-height: 380px;
+            padding: 16px 12px;
+            background: rgba(248, 252, 255, 0.8);
+            transition: background 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .bucket.drag-over .bucket-items {
+            background: #e1f0fa;
+            box-shadow: inset 0 0 0 2px #42a5f5;
+            border-radius: 20px;
+        }
+        #bucket-yes.drag-over .bucket-items { background: #e3f2fd; box-shadow: inset 0 0 0 2px #1976d2; }
+        #bucket-no.drag-over .bucket-items { background: #ffe9e7; box-shadow: inset 0 0 0 2px #d32f2f; }
+
+        .card-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .floating-card {
+            width: 460px;
+            max-width: 88vw;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 40px 70px rgba(0,0,0,0.3), 0 0 0 12px rgba(33, 147, 176, 0.15);
+            padding: 28px 28px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+            line-height: 1.45;
+            color: #2b2b2b;
+            cursor: grab;
+            border-left: 8px solid #2196f3;
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: -0.2px;
+            word-break: break-word;
+            animation: cardFloatIn 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+            pointer-events: auto;
+        }
+        .floating-card:active {
+            cursor: grabbing;
+        }
+        @keyframes cardFloatIn {
+            0% { opacity: 0; transform: scale(0.92); filter: blur(4px);}
+            100% { opacity: 1; transform: scale(1); filter: blur(0);}
+        }
+
+        .decision-item {
+            background: white;
+            border-radius: 60px;
+            padding: 12px 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #2e2a24;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border-left: 6px solid #2196f3;
+            transition: all 0.2s;
+            animation: slideItem 0.25s ease-out;
+            word-break: break-word;
+            line-height: 1.35;
+        }
+        @keyframes slideItem {
+            from { opacity: 0; transform: translateX(12px);}
+            to { opacity: 1; transform: translateX(0);}
+        }
+        .decision-item.correct-mark {
+            border-left-color: #2e7d32;
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        .action-panel {
+            background: #f0f8ff;
+            padding: 20px 32px 32px;
+            text-align: center;
+            border-top: 1px solid #c5e0f5;
+        }
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .blue-button {
+            background: linear-gradient(105deg, #1976d2, #0d47a1);
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            color: white;
+            border-radius: 80px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -8px rgba(25, 118, 210, 0.5);
+            transition: 0.15s;
+            letter-spacing: 1px;
+        }
+        .blue-button:hover {
+            transform: scale(1.01);
+            background: linear-gradient(105deg, #2196f3, #1565c0);
+            box-shadow: 0 14px 24px -8px rgba(25, 118, 210, 0.6);
+        }
+        .final-message {
+            margin-top: 20px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 100px;
+            transition: all 0.2s;
+        }
+        
+        @media (max-width: 860px) {
+            .workspace { 
+                flex-direction: column; 
+            }
+            .floating-card { 
+                width: 90vw; 
+                font-size: 1rem; 
+                padding: 20px; 
+            }
+            .blue-header h1 { 
+                font-size: 1.6rem; 
+            }
+            .bucket-header span {
+                font-size: 0.9rem;
+            }
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            .blue-button {
+                width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="trainer-master">
+    <div class="blue-header">
+        <h1>ПОВТОРНАЯ ИДЕНТИФИКАЦИЯ ОПО</h1>
+        <p>Перетащите карточку в нужную колонку: <span style="color:#1976d2;">✔ Требуется</span> или <span style="color:#c62828;">✘ Не требуется</span></p>
+    </div>
+
+    <div class="workspace">
+        <div class="bucket" id="bucket-yes" data-side="yes">
+            <div class="bucket-header" style="color: #1565c0;">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="34" height="34">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                <span>ТРЕБУЕТСЯ</span>
+            </div>
+            <div class="bucket-items" id="list-yes"></div>
+        </div>
+
+        <div class="bucket" id="bucket-no" data-side="no">
+            <div class="bucket-header" style="color: #c62828;">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="34" height="34">
+                    <path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/>
+                </svg>
+                <span>НЕ ТРЕБУЕТСЯ</span>
+            </div>
+            <div class="bucket-items" id="list-no"></div>
+        </div>
+    </div>
+
+    <div class="action-panel">
+        <button id="check-btn" class="blue-button" style="display: none;">ПРОВЕРИТЬ РЕЗУЛЬТАТ</button>
+        <div id="button-group" class="button-group" style="display: none;"></div>
+        <div id="final-msg" class="final-message"></div>
+    </div>
+</div>
+
+<script>
+    const rawSituations = [
+        { text: "Провели модернизацию ОПО, в результате которой за счет повышения давления в сосуде увеличилась производительность", needReid: true },
+        { text: "Расширили вместимость склада хранения химреагентов: смонтировали дополнительный резервуар для хранения нового реагента", needReid: true },
+        { text: "На стройплощадку приобрели новый башенный кран", needReid: true },
+        { text: "Провели модернизацию, в результате которой мостовые краны с кабинами перевели на дистанционное управление", needReid: true },
+        { text: "Назначен новый технолог производства", needReid: false },
+        { text: "Внесли изменения в порядок и периодичность обходов объекта персоналом", needReid: false },
+        { text: "Изменили место расположения шкафчика аварийных СИЗ и инструментов", needReid: false },
+        { text: "Провели экспертизу ПБ и продлили срок службы двум техустройствам на 4 года", needReid: false },
+        { text: "Изменился кадастровый номер и адрес земельного участка, на котором расположен ОПО", needReid: false }
+    ];
+
+    let currentTasks = [];
+    let currentIdx = 0;
+    let isGameActive = false;
+    let currentCard = null;
+
+    const bucketYes = document.getElementById('bucket-yes');
+    const bucketNo = document.getElementById('bucket-no');
+    const listYes = document.getElementById('list-yes');
+    const listNo = document.getElementById('list-no');
+    const checkBtn = document.getElementById('check-btn');
+    const buttonGroup = document.getElementById('button-group');
+    const finalMsgDiv = document.getElementById('final-msg');
+
+    function createCardContainer() {
+        let container = document.querySelector('.card-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'card-container';
+            document.body.appendChild(container);
+        }
+        return container;
+    }
+
+    function removeCurrentCard() {
+        if (currentCard && currentCard.remove) {
+            currentCard.remove();
+            currentCard = null;
+        }
+    }
+
+    function showNextCard() {
+        removeCurrentCard();
+        
+        if (currentIdx >= currentTasks.length) {
+            finishGame();
+            return;
+        }
+
+        const task = currentTasks[currentIdx];
+        const card = document.createElement('div');
+        card.className = 'floating-card';
+        card.innerText = task.text;
+        card.setAttribute('draggable', 'true');
+        
+        card.addEventListener('dragstart', (e) => {
+            if (!isGameActive) {
+                e.preventDefault();
+                return false;
+            }
+            e.dataTransfer.setData('text/plain', task.text);
+            e.dataTransfer.effectAllowed = 'move';
+            card.style.opacity = '0.6';
+            e.stopPropagation();
+        });
+        
+        card.addEventListener('dragend', (e) => {
+            card.style.opacity = '1';
+            e.stopPropagation();
+        });
+        
+        const container = createCardContainer();
+        container.appendChild(card);
+        currentCard = card;
+    }
+
+    function handleDrop(e, targetIsYes) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const bucketDiv = e.currentTarget.closest('.bucket');
+        if (bucketDiv) bucketDiv.classList.remove('drag-over');
+        
+        if (!isGameActive) return;
+        if (currentIdx >= currentTasks.length) return;
+        if (!currentCard) return;
+
+        const currentTask = currentTasks[currentIdx];
+        
+        const listContainer = targetIsYes ? listYes : listNo;
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'decision-item';
+        itemDiv.innerText = currentTask.text;
+        itemDiv.dataset.correct = currentTask.needReid;
+        itemDiv.dataset.chosen = targetIsYes;
+        itemDiv.dataset.originalText = currentTask.text;
+        
+        listContainer.appendChild(itemDiv);
+        
+        removeCurrentCard();
+        currentIdx++;
+        
+        if (currentIdx < currentTasks.length) {
+            showNextCard();
+        } else {
+            finishGame();
+        }
+    }
+
+    function setupDropZones() {
+        const yesZone = bucketYes.querySelector('.bucket-items');
+        const noZone = bucketNo.querySelector('.bucket-items');
+        
+        function attachEvents(zoneElement, isYes) {
+            zoneElement.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const parentBucket = zoneElement.closest('.bucket');
+                if(parentBucket && isGameActive) parentBucket.classList.add('drag-over');
+            });
+            
+            zoneElement.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const parentBucket = zoneElement.closest('.bucket');
+                if(parentBucket) parentBucket.classList.remove('drag-over');
+            });
+            
+            zoneElement.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const parentBucket = zoneElement.closest('.bucket');
+                if(parentBucket) parentBucket.classList.remove('drag-over');
+                if (!isGameActive) return;
+                if (currentIdx >= currentTasks.length) return;
+                if (!currentCard) return;
+                handleDrop(e, isYes);
+            });
+        }
+        
+        attachEvents(yesZone, true);
+        attachEvents(noZone, false);
+        
+        [bucketYes, bucketNo].forEach(bucket => {
+            bucket.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if(isGameActive) bucket.classList.add('drag-over');
+            });
+            
+            bucket.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                bucket.classList.remove('drag-over');
+            });
+            
+            bucket.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                bucket.classList.remove('drag-over');
+                if (isGameActive && currentIdx < currentTasks.length && currentCard) {
+                    const isYes = bucket.id === 'bucket-yes';
+                    handleDrop(e, isYes);
+                }
+            });
+        });
+    }
+
+    function finishGame() {
+        isGameActive = false;
+        removeCurrentCard();
+        checkBtn.style.display = 'inline-block';
+    }
+
+    function checkAndShowResults() {
+        const yesItems = document.querySelectorAll('#list-yes .decision-item');
+        const noItems = document.querySelectorAll('#list-no .decision-item');
+        const allItems = [...yesItems, ...noItems];
+        
+        const correctCards = [];
+        const wrongCards = [];
+        
+        allItems.forEach(item => {
+            const correctVal = item.dataset.correct === 'true';
+            const chosenVal = item.dataset.chosen === 'true';
+            const isCorrect = (correctVal === chosenVal);
+            
+            if (isCorrect) {
+                item.classList.add('correct-mark');
+                correctCards.push(item);
+            } else {
+                wrongCards.push(item);
+            }
+        });
+        
+        if (wrongCards.length === 0) {
+            finalMsgDiv.innerHTML = '🎉 Блестяще! Вы хорошо понимаете, после каких изменений надо пересмотреть сведения об ОПО. 🎉';
+            finalMsgDiv.style.color = '#0d6e2e';
+            finalMsgDiv.style.background = '#e8f5e9';
+            finalMsgDiv.style.padding = '12px 20px';
+            finalMsgDiv.style.borderRadius = '60px';
+            checkBtn.style.display = 'none';
+            buttonGroup.style.display = 'none';
+            isGameActive = false;
+        } else {
+            finalMsgDiv.innerHTML = `⚠️ НАЙДЕНО ОШИБОК: ${wrongCards.length} из ${allItems.length}. Выберите действие:`;
+            finalMsgDiv.style.color = '#c62828';
+            finalMsgDiv.style.background = '#ffebee';
+            finalMsgDiv.style.padding = '12px 20px';
+            finalMsgDiv.style.borderRadius = '60px';
+            
+            checkBtn.style.display = 'none';
+            buttonGroup.style.display = 'flex';
+            
+            buttonGroup.innerHTML = `
+                <button id="restart-all-btn" class="blue-button">🔄 НАЧАТЬ ЗАНОВО</button>
+                <button id="fix-errors-btn" class="blue-button">✏️ ИСПРАВИТЬ ОШИБКИ</button>
+            `;
+            
+            document.getElementById('restart-all-btn').onclick = () => restartAll();
+            document.getElementById('fix-errors-btn').onclick = () => fixErrors(wrongCards);
+        }
+    }
+    
+    function restartAll() {
+        listYes.innerHTML = '';
+        listNo.innerHTML = '';
+        
+        currentTasks = rawSituations.map(s => ({ text: s.text, needReid: s.needReid }));
+        shuffleArray(currentTasks);
+        
+        currentIdx = 0;
+        isGameActive = true;
+        checkBtn.style.display = 'none';
+        buttonGroup.style.display = 'none';
+        finalMsgDiv.innerHTML = '';
+        
+        removeCurrentCard();
+        showNextCard();
+    }
+    
+    function fixErrors(wrongCardsArray) {
+        wrongCardsArray.forEach(card => card.remove());
+        
+        const wrongTexts = wrongCardsArray.map(card => card.dataset.originalText || card.innerText);
+        
+        currentTasks = rawSituations
+            .filter(s => wrongTexts.includes(s.text))
+            .map(s => ({ text: s.text, needReid: s.needReid }));
+        shuffleArray(currentTasks);
+        
+        currentIdx = 0;
+        isGameActive = true;
+        checkBtn.style.display = 'none';
+        buttonGroup.style.display = 'none';
+        finalMsgDiv.innerHTML = '';
+        
+        removeCurrentCard();
+        showNextCard();
+    }
+    
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+    
+    function startNewGame() {
+        currentTasks = rawSituations.map(s => ({ text: s.text, needReid: s.needReid }));
+        shuffleArray(currentTasks);
+        
+        currentIdx = 0;
+        isGameActive = true;
+        
+        listYes.innerHTML = '';
+        listNo.innerHTML = '';
+        finalMsgDiv.innerHTML = '';
+        checkBtn.style.display = 'none';
+        buttonGroup.style.display = 'none';
+        checkBtn.onclick = checkAndShowResults;
+        
+        removeCurrentCard();
+        showNextCard();
+    }
+    
+    function init() {
+        setupDropZones();
+        startNewGame();
+    }
+    
+    init();
+    
+    window.addEventListener('dragstart', (e) => {
+        if (!e.target.classList || !e.target.classList.contains('floating-card')) {
+            e.preventDefault();
+            return false;
+        }
+    });
+</script>
+</body>
+</html>
